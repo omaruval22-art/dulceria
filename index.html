@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- 1: METADATOS Y CABECERAS ANTI-CACHÉ -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Prohibir al navegador guardar el login en memoria física/caché -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Login - Dulcería HoneyDukes POS</title>
+    <!-- 2: RECURSOS Y FUENTES EXTERNAS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com"> 
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/estilos.css"> 
+</head>
+<body>
+    <!-- 3: ESTRUCTURA DEL FORMULARIO DE ACCESO-->
+    <div class="login-wrapper"> 
+        <form id="loginForm" class="login-container" action="login.php" method="POST">
+            <img src="img/logo.png" alt="HoneyDukes Logo" class="logo">
+            <h2>Dulcería HoneyDukes</h2> 
+            <!-- Selector de Rol del Sistema -->
+            <div class="input-group">
+                <label for="rol">Rol:</label>
+                <select name="rol" id="rol" required>
+                    <option value="administrador">Administrador</option>
+                    <option value="empleado">Operador</option>
+                </select>
+            </div>
+            <!-- Entrada de Credencial (PIN) -->
+            <div class="input-group">
+                <label for="pin">Ingresa tu PIN:</label>
+                <input type="password" id="pin" name="pin" maxlength="6" required autocomplete="off">
+            </div>
+            <button type="submit">Entrar</button>
+            <!-- Contenedor de Alerta de Error -->
+            <div id="notificacion" class="notificacion" style="display:none;"></div>
+        </form>
+    </div>
+    <!-- 4: CANDADOS DE SEGURIDAD Y CONTROL DE HISTORIAL (JS) -->
+    <script src="js/login.js"></script>
+    <script>
+        // --- 1. PROCESAMIENTO DE NOTIFICACIÓN DE ERROR ---
+        const params = new URLSearchParams(window.location.search); 
+        if (params.get("error") === "1") { 
+            const noti = document.getElementById("notificacion"); 
+            if (noti) {
+                noti.textContent = "PIN o Rol seleccionado incorrecto"; 
+                noti.style.display = "block"; 
+            }
+        }
+        (function () {
+            // Función para sobreescribir la pila de historial
+            function congelarHistorial() {
+                window.history.pushState(null, null, window.location.href);
+            }
+            // Ejecución inmediata
+            congelarHistorial();
+            // Intercepta los intentos de retroceso/avance con las flechas
+            window.addEventListener('popstate', function () {
+                congelarHistorial();
+            });
+            // Limpia el PIN y recongela el historial si la página reaparece desde memoria RAM
+            window.addEventListener('pageshow', function (e) {
+                const pinInput = document.getElementById('pin');
+                if (pinInput) pinInput.value = "";
+                congelarHistorial();
+            });
+        })();
+    </script>
+</body>
+</html>
